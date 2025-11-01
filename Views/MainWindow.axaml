@@ -1,0 +1,101 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:vm="using:K8sManager.ViewModels"
+        x:Class="K8sManager.Views.MainWindow"
+        Width="1200" Height="700"
+        Title="K8s Platform Manager"
+        x:DataType="vm:MainWindowViewModel">
+
+    <Design.DataContext>
+        <vm:MainWindowViewModel/>
+    </Design.DataContext>
+
+    <Grid RowDefinitions="Auto,*,Auto" Margin="20">
+        
+        <!-- Header: Connection -->
+        <StackPanel Grid.Row="0" Spacing="10" IsVisible="{Binding !IsConnected}">
+            <TextBlock Text="🔌 Connect to K8s API" FontSize="24" FontWeight="Bold"/>
+            
+            <TextBox Text="{Binding ApiUrl}" Watermark="API URL (e.g., http://your-server:8080)"/>
+            <TextBox Text="{Binding ApiKey}" Watermark="API Key" PasswordChar="*"/>
+            
+            <Button Content="Connect" Command="{Binding ConnectCommand}" 
+                    HorizontalAlignment="Center" Padding="30,10"/>
+        </StackPanel>
+
+        <!-- Main Content -->
+        <Grid Grid.Row="1" ColumnDefinitions="*,*" Margin="0,20,0,0" 
+              IsVisible="{Binding IsConnected}">
+            
+            <!-- Left: Apps List -->
+            <Border Grid.Column="0" Padding="10" Margin="0,0,10,0" 
+                    BorderBrush="Gray" BorderThickness="1" CornerRadius="8">
+                <StackPanel Spacing="10">
+                    <TextBlock Text="📦 Available Apps" FontSize="20" FontWeight="Bold"/>
+                    
+                    <ListBox ItemsSource="{Binding Apps}" SelectedItem="{Binding SelectedApp}" 
+                             Height="400">
+                        <ListBox.ItemTemplate>
+                            <DataTemplate>
+                                <StackPanel Spacing="5" Margin="5">
+                                    <TextBlock Text="{Binding Name}" FontWeight="Bold" FontSize="16"/>
+                                    <TextBlock Text="{Binding Description}" FontSize="12" Opacity="0.7"/>
+                                    <TextBlock Text="{Binding Category}" FontSize="11" Foreground="Blue"/>
+                                </StackPanel>
+                            </DataTemplate>
+                        </ListBox.ItemTemplate>
+                    </ListBox>
+
+                    <!-- Create New Deployment -->
+                    <TextBlock Text="Create New Deployment" FontWeight="Bold" Margin="0,10,0,0"/>
+                    <TextBox Text="{Binding NewDomain}" Watermark="Domain (e.g., myapp.example.com)"/>
+                    <Button Content="🚀 Create" Command="{Binding CreateDeploymentCommand}" 
+                            HorizontalAlignment="Stretch"/>
+                </StackPanel>
+            </Border>
+
+            <!-- Right: Deployments -->
+            <Border Grid.Column="1" Padding="10" Margin="10,0,0,0" 
+                    BorderBrush="Gray" BorderThickness="1" CornerRadius="8">
+                <StackPanel Spacing="10">
+                    <TextBlock Text="🔧 Deployments" FontSize="20" FontWeight="Bold"/>
+                    
+                    <ListBox ItemsSource="{Binding Deployments}" SelectedItem="{Binding SelectedDeployment}" 
+                             Height="400">
+                        <ListBox.ItemTemplate>
+                            <DataTemplate>
+                                <StackPanel Spacing="5" Margin="5">
+                                    <TextBlock Text="{Binding Name}" FontWeight="Bold" FontSize="16"/>
+                                    <TextBlock Text="{Binding AppName}" FontSize="12" Opacity="0.7"/>
+                                    <TextBlock Text="{Binding Status, StringFormat='Status: {0}'}" FontSize="12"/>
+                                    <TextBlock Text="{Binding Url, StringFormat='🌐 URL: {0}'}" FontSize="11" Foreground="Green"/>
+                                    <TextBlock Text="{Binding Username, StringFormat='👤 User: {0}'}" FontSize="11"/>
+                                    <TextBlock Text="{Binding Password, StringFormat='🔑 Pass: {0}'}" FontSize="11"/>
+                                </StackPanel>
+                            </DataTemplate>
+                        </ListBox.ItemTemplate>
+                    </ListBox>
+
+                    <!-- Control Buttons -->
+                    <StackPanel Orientation="Horizontal" Spacing="10" HorizontalAlignment="Center">
+                        <Button Content="▶ Start" Command="{Binding StartContainerCommand}" 
+                                Background="Green" Foreground="White" Padding="15,8"/>
+                        <Button Content="⏸ Stop" Command="{Binding StopContainerCommand}" 
+                                Background="Orange" Foreground="White" Padding="15,8"/>
+                        <Button Content="🗑 Delete" Command="{Binding DeleteDeploymentCommand}" 
+                                Background="Red" Foreground="White" Padding="15,8"/>
+                    </StackPanel>
+                </StackPanel>
+            </Border>
+        </Grid>
+
+        <!-- Footer: Status -->
+        <Border Grid.Row="2" Background="#f0f0f0" Padding="10" Margin="0,10,0,0" 
+                CornerRadius="5">
+            <StackPanel Orientation="Horizontal" Spacing="10">
+                <TextBlock Text="{Binding StatusMessage}" FontSize="14"/>
+                <TextBlock Text="⏳" FontSize="14" IsVisible="{Binding IsLoading}"/>
+            </StackPanel>
+        </Border>
+    </Grid>
+</Window>
